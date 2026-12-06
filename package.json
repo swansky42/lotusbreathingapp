@@ -1,0 +1,44 @@
+{
+    "author": "Resonant Way",
+    "dependencies": {
+        "@rebble/clay": "^1.0.8"
+    },
+    "keywords": [],
+    "name": "lotusbreathwork",
+    "pebble": {
+        "displayName": "Lotus Breathwork",
+        "enableMultiJS": true,
+        "manifestVersion": 2,
+        "messageKeys": [
+            "HapticFrequency",
+            "Palette",
+            "BreathPattern",
+            "HapticEnabled",
+            "RemindersEnabled"
+        ],
+        "projectType": "native",
+        "resources": {
+            "media": [
+                {
+                    "file": "images/lotus.png",
+                    "menuIcon": true,
+                    "name": "lotus",
+                    "targetPlatforms": null,
+                    "type": "bitmap"
+                }
+            ]
+        },
+        "sdkVersion": "3",
+        "targetPlatforms": [
+            "basalt",
+            "emery",
+            "gabbro"
+        ],
+        "usesPermissions": [],
+        "uuid": "695c8617-8d45-4816-952d-c20c798bde32",
+        "watchapp": {
+            "watchface": false
+        }
+    },
+    "version": "1.0.0"
+}
