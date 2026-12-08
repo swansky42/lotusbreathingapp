@@ -14,6 +14,7 @@
 //   * No time, date, battery, heart rate, Bluetooth or Quiet Time
 //     indicators (it's an app, not a face). Quiet Time is still respected:
 //     no buzzing, and reminders are skipped while it's on.
+//   * Optional "Keep backlight on" setting while the app is open.
 // =====================================================================
 
 // ---------- Globals ----------
@@ -64,6 +65,7 @@ typedef struct {
   BreathPattern   breath_pattern;
   bool            haptic_enabled;     // vibration on/off
   bool            reminders_enabled;  // scheduled reminders on/off
+  uint8_t         keep_light_on;      // 1 = backlight stays on while app is open
 } Settings;
 
 static Settings s_settings;
@@ -110,6 +112,7 @@ static void prv_default_settings(void) {
   s_settings.breath_pattern    = BREATH_PATTERN_478;
   s_settings.haptic_enabled    = true;
   s_settings.reminders_enabled = false;   // opt-in: the app should not pop up uninvited
+  s_settings.keep_light_on     = 0;       // opt-in: costs battery
 }
 
 static void prv_load_settings(void) {
@@ -132,6 +135,8 @@ static void prv_load_settings(void) {
   if (bp < (int)BREATH_PATTERN_478 || bp > (int)BREATH_PATTERN_BOX) {
     s_settings.breath_pattern = BREATH_PATTERN_478;
   }
+  // Settings saved before this option existed: anything but 1 means off
+  if (s_settings.keep_light_on != 1) s_settings.keep_light_on = 0;
 }
 
 static void prv_save_settings(void) {
@@ -139,6 +144,13 @@ static void prv_save_settings(void) {
   if (s_canvas_layer) {
     layer_mark_dirty(s_canvas_layer);
   }
+}
+
+// ---------- Backlight ----------
+// On: force the light on while the app is open. Off: hand control back to
+// the system (normal timeout). Always released on exit in deinit().
+static void prv_apply_backlight(void) {
+  light_enable(s_settings.keep_light_on == 1);
 }
 
 static void prv_load_breath_state(const struct tm *now_tm) {
@@ -412,8 +424,15 @@ static void inbox_received_callback(DictionaryIterator *iter, void *context) {
     APP_LOG(APP_LOG_LEVEL_INFO, "Received RemindersEnabled=%d", (int)s_settings.reminders_enabled);
   }
 
+  Tuple *kl_t = dict_find(iter, MESSAGE_KEY_KeepLightOn);
+  if (kl_t) {
+    s_settings.keep_light_on = (prv_tuple_to_int(kl_t) != 0) ? 1 : 0;
+    APP_LOG(APP_LOG_LEVEL_INFO, "Received KeepLightOn=%d", (int)s_settings.keep_light_on);
+  }
+
   prv_save_settings();
   prv_schedule_next_reminder();   // apply on/off + interval immediately
+  prv_apply_backlight();          // apply light setting immediately
 }
 
 // ---------- Color helpers ----------
@@ -892,6 +911,8 @@ static void init(void) {
   // Keep the reminder chain alive (also cancels it if reminders are off)
   prv_schedule_next_reminder();
 
+  prv_apply_backlight();
+
   if (launch_reason() == APP_LAUNCH_WAKEUP) {
     s_launched_by_wakeup = true;
     if (!s_settings.reminders_enabled || quiet_time_is_active()) {
@@ -904,6 +925,7 @@ static void init(void) {
 }
 
 static void deinit(void) {
+  light_enable(false);   // never leave the backlight stuck on after exit
   prv_cancel_prompt_timer();
   if (s_breath_timer) {
     app_timer_cancel(s_breath_timer);
