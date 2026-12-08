@@ -6,6 +6,9 @@
     "keywords": [],
     "name": "lotusbreathwork",
     "pebble": {
+        "capabilities": [
+            "configurable"
+        ],
         "displayName": "Lotus Breathwork",
         "enableMultiJS": true,
         "manifestVersion": 2,
@@ -14,7 +17,8 @@
             "Palette",
             "BreathPattern",
             "HapticEnabled",
-            "RemindersEnabled"
+            "RemindersEnabled",
+            "KeepLightOn"
         ],
         "projectType": "native",
         "resources": {
