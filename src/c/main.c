@@ -313,7 +313,7 @@ static void prv_cancel_breath_sequence(void) {
     s_breath_timer = NULL;
   }
   s_mode = MODE_READY;
-  if (s_launched_by_wakeup) prv_arm_prompt_timer(POST_BREATH_EXIT_MS);
+    s_launched_by_wakeup = true; prv_arm_prompt_timer(60000);   // auto-close ~1 min after a breath
   layer_mark_dirty(s_canvas_layer);
 }
 
@@ -765,6 +765,7 @@ static void canvas_update_proc(Layer *layer, GContext *ctx) {
   const int cy = (bounds.size.h / 2) - 12;
 
   int o = openness_for_breaths(s_breath_count_today);
+   //o = 100;  // TEMP: force full bloom for screenshot
   draw_lotus_open(ctx, cx, cy, o);
 
   GColor accent = color_accent();
